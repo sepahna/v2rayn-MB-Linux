@@ -4,7 +4,17 @@
 
 Self-contained x86_64 desktop client. No separate .NET runtime installation is needed.
 
-## Install / download
+## One-command smart install / update
+
+Run as a regular user on supported x86_64 Linux distributions:
+
+```bash
+curl -fsSLo install.sh https://raw.githubusercontent.com/sepahna/v2rayn-MB-Linux/master/install.sh && bash install.sh
+```
+
+If curl is missing, install it first. Inspect the downloaded script with `less install.sh` if desired. The installer detects the distribution, installs prerequisites, verifies release SHA-256 metadata, backs up known configuration directories and installs the appropriate DEB, Arch or user-local portable package. Close the VPN client before updating and rerun the same command. Use `bash install.sh --preview` for prereleases or `bash install.sh --check` to check availability (bootstrap dependencies may still be installed). Equal package numbers across channels require manual switching. Real-system testing across all distributions is still pending.
+
+## Manual install / download
 
 Install curl, Python 3 and coreutils using your distribution's package manager. As a normal user:
 
