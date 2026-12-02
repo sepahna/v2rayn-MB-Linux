@@ -16,7 +16,7 @@
 
 ```bash
 sudo apt update
-sudo apt install ./barani-core_7.25.10_amd64.deb
+sudo apt install ./barani-core_7.25.16_amd64.deb
 barani-core
 ```
 
@@ -28,9 +28,7 @@ barani-core
 sudo apt remove barani-core
 ```
 
-تنظیمات در پوشهٔ `guiConfigs` کنار محل اجرا می‌ماند. در نصب بسته‌ای این پوشه این‌جاست:
-
-`/opt/barani-core/guiConfigs`
+تنظیمات جدید در `~/.local/share/barani-core/guiConfigs` نگهداری می‌شود. در اولین اجرا، تنظیمات قدیمی خواندنی از محل نصب کپی می‌شود و اصل آن حذف نمی‌شود.
 
 ## آرچ، مانجارو، EndeavourOS و CachyOS
 
@@ -40,15 +38,15 @@ sudo apt remove barani-core
 sudo pacman -Sy --needed fontconfig freetype2 libx11 libxrandr libxi libxcursor libxext libice libsm libgl gtk3 dbus ca-certificates xdg-utils base-devel
 ```
 
-فایل `PKGBUILD` همین مخزن را بگیرید و بسازید:
+فایل `PKGBUILD` دارای هش را از صفحه Release آزمایشی دانلود کنید و بسازید:
 
 ```bash
-curl -fL -o PKGBUILD https://raw.githubusercontent.com/sepahna/v2rayn-MB-Linux/master/packaging/PKGBUILD
+curl -fL -o PKGBUILD https://github.com/sepahna/v2rayn-MB-Linux/releases/download/7.25.16-linux-alpha.1/PKGBUILD
 makepkg -si
 barani-core
 ```
 
-`makepkg` آرشیو نسخهٔ `7.25.10` را دانلود و نصب می‌کند. برای نسخهٔ بعدی، مقدار `pkgver` داخل `PKGBUILD` را عوض کنید.
+`makepkg` آرشیو نسخهٔ `7.25.16` را دانلود و نصب می‌کند. برای نسخهٔ بعدی، مقدار `pkgver` داخل `PKGBUILD` را عوض کنید.
 
 حذف:
 
@@ -61,7 +59,7 @@ sudo pacman -R barani-core
 ```bash
 sudo dnf install fontconfig freetype libX11 libXrandr libXi libXcursor libXext libICE libSM mesa-libGL gtk3 dbus ca-certificates xdg-utils tar
 curl -fL -o barani-core-linux-x64.tar.gz \
-  https://github.com/sepahna/v2rayn-MB-Linux/releases/download/7.25.10/barani-core-linux-x64.tar.gz
+  https://github.com/sepahna/v2rayn-MB-Linux/releases/download/7.25.16-linux-alpha.1/barani-core-linux-x64.tar.gz
 sudo mkdir -p /opt
 sudo tar -C /opt -xzf barani-core-linux-x64.tar.gz
 sudo ln -sf /opt/barani-core/barani-core /usr/local/bin/barani-core

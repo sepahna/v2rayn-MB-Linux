@@ -1,6 +1,6 @@
 # Maintainer: Barani Core
 pkgname=barani-core
-pkgver=7.25.10
+pkgver=7.25.16
 pkgrel=1
 pkgdesc="Barani Core desktop client for Linux"
 arch=('x86_64')
@@ -22,7 +22,7 @@ depends=(
   'ca-certificates'
   'xdg-utils'
 )
-source=("https://github.com/sepahna/v2rayn-MB-Linux/releases/download/${pkgver}/barani-core-linux-x64.tar.gz")
+source=("https://github.com/sepahna/v2rayn-MB-Linux/releases/download/7.25.16-linux-alpha.1/barani-core-linux-x64.tar.gz")
 sha256sums=('SKIP')
 
 package() {

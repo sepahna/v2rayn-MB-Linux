@@ -1,67 +1,78 @@
-name: Release Linux
-
+name: Build Barani Linux 7.25.16
 on:
+  push:
+    branches: [linux-7.25.16]
   workflow_dispatch:
-    inputs:
-      version:
-        description: Release version, for example 7.25.10
-        required: true
-        default: "7.25.10"
-      source_ref:
-        description: Branch or tag in sepahna/v2rayn-MB
-        required: true
-        default: master
-
 permissions:
   contents: write
-
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout packaging
-        uses: actions/checkout@v4
-
-      - name: Checkout Barani source
+      - uses: actions/checkout@v4
+      - name: Checkout approved Windows release source
         uses: actions/checkout@v4
         with:
           repository: sepahna/v2rayn-MB
-          ref: ${{ inputs.source_ref }}
+          ref: 7a69841ba9712fea38007ff19a727a953be1953b
           path: src
           submodules: recursive
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+      - name: Apply Linux-specific Avalonia port
+        run: cp -a linux-overlay/. src/
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-
+      - name: Traffic calendar regression tests
+        working-directory: src
+        run: dotnet run --project qa/TrafficChecks/TrafficChecks.csproj -c Release
       - name: Publish desktop client
         working-directory: src/v2rayN
-        run: >
-          dotnet publish v2rayN.Desktop/v2rayN.Desktop.csproj
-          -c Release -r linux-x64 --self-contained
-          -p:PublishSingleFile=false
-          -o "$GITHUB_WORKSPACE/publish"
-
-      - name: Build tar.gz and deb
+        run: dotnet publish v2rayN.Desktop/v2rayN.Desktop.csproj -c Release -r linux-x64 --self-contained -p:PublishSingleFile=false -o "$GITHUB_WORKSPACE/publish"
+      - name: Build tar.gz and DEB
         run: |
           chmod +x packaging/build-release.sh packaging/barani-core.sh
-          ./packaging/build-release.sh "$GITHUB_WORKSPACE/publish" "${{ inputs.version }}" "$GITHUB_WORKSPACE/dist"
-
-      - name: Publish GitHub release
+          ./packaging/build-release.sh "$GITHUB_WORKSPACE/publish" 7.25.16 "$GITHUB_WORKSPACE/dist"
+          cp packaging/PKGBUILD dist/PKGBUILD
+          hash=$(sha256sum dist/barani-core-linux-x64.tar.gz | cut -d' ' -f1)
+          sed -i "s/sha256sums=('SKIP')/sha256sums=('$hash')/" dist/PKGBUILD
+          dpkg-deb --info dist/barani-core_7.25.16_amd64.deb
+          tar -tzf dist/barani-core-linux-x64.tar.gz > /dev/null
+      - name: Install runtime dependencies for GUI smoke test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth xdotool libgtk-3-0t64 libfontconfig1 libfreetype6 libx11-6 libxrandr2 libxi6 libxcursor1 libxext6 libice6 libsm6 libgl1 libdbus-1-3
+      - name: Smoke-test Linux GUI
+        run: |
+          mkdir -p "$RUNNER_TEMP/portable"
+          tar -xzf dist/barani-core-linux-x64.tar.gz -C "$RUNNER_TEMP/portable"
+          export BARANI_DATA_DIR="$RUNNER_TEMP/barani-test-data"
+          export BARANI_TEST_APP="$RUNNER_TEMP/portable/barani-core/barani-core"
+          xvfb-run -a bash -c '
+            "$BARANI_TEST_APP" > /tmp/barani-startup.log 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true; cat /tmp/barani-startup.log" EXIT
+            for i in $(seq 1 45); do
+              if xdotool search --onlyvisible --name "Barani Core" >/dev/null 2>&1; then echo "Linux GUI smoke passed"; exit 0; fi
+              kill -0 "$pid" 2>/dev/null || exit 1
+              sleep 1
+            done
+            exit 1
+          '
+      - name: Create checksums
+        run: cd dist && sha256sum barani-core-linux-x64.tar.gz barani-core_7.25.16_amd64.deb PKGBUILD > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Barani-Linux-7.25.16
+          path: dist/
+      - name: Publish test release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.version }}
-          name: Barani Core Linux ${{ inputs.version }}
-          files: |
-            dist/barani-core-linux-x64.tar.gz
-            dist/barani-core_${{ inputs.version }}_amd64.deb
-            packaging/PKGBUILD
+          tag_name: 7.25.16-linux-alpha.1
+          name: Barani Core Linux 7.25.16 Alpha 1
+          prerelease: true
+          make_latest: false
+          target_commitish: ${{ github.sha }}
+          files: dist/*
           body: |
-            نسخه لینوکس Barani Core ${{ inputs.version }} برای اوبونتو، دبیان و آرچ.
-
-            - `barani-core_${{ inputs.version }}_amd64.deb` برای اوبونتو، دبیان، مینت و Pop!_OS
-            - `barani-core-linux-x64.tar.gz` برای آرچ، فدورا، اوپن‌سوزه و بقیه توزیع‌ها
-            - `PKGBUILD` برای نصب با makepkg
-
-            راهنمای نصب در README مخزن است.
+            Linux port of Barani Core 7.25.16, built from the approved release commit.
+            DEB, portable tar.gz and Arch PKGBUILD. Test release; stable Linux is unchanged.

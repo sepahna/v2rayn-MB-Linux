@@ -1,0 +1,35 @@
+<UserControl x:Class="v2rayN.Desktop.Views.HomeLineView" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctrl="using:v2rayN.Desktop.Controls">
+  <Border Margin="8,4" Padding="12,8" Height="164" Background="{DynamicResource BaraniCard}" BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="1" CornerRadius="10">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6" Margin="0,6,0,0">
+        <Button x:Name="slide0" Tag="0" Click="SelectSlide_Click" ToolTip.Tip="Live" Padding="0" Width="36" Height="14" Background="Transparent" BorderThickness="0"><Border x:Name="line0" Width="30" Height="3" CornerRadius="2" Background="#FF434B"/></Button>
+        <Button x:Name="slide1" Tag="1" Click="SelectSlide_Click" ToolTip.Tip="Speed" Padding="0" Width="36" Height="14" Background="Transparent" BorderThickness="0"><Border x:Name="line1" Width="10" Height="3" CornerRadius="2" Background="#66666C"/></Button>
+        <Button x:Name="slide2" Tag="2" Click="SelectSlide_Click" ToolTip.Tip="Monitor" Padding="0" Width="36" Height="14" Background="Transparent" BorderThickness="0"><Border x:Name="line2" Width="10" Height="3" CornerRadius="2" Background="#66666C"/></Button>
+        <Button x:Name="slide3" Tag="3" Click="SelectSlide_Click" ToolTip.Tip="Traffic" Padding="0" Width="36" Height="14" Background="Transparent" BorderThickness="0"><Border x:Name="line3" Width="10" Height="3" CornerRadius="2" Background="#66666C"/></Button>
+      </StackPanel>
+      <Grid>
+        <Grid x:Name="liveSlide" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="3">
+            <StackPanel Orientation="Horizontal" Spacing="8"><ctrl:FlagTextBlock x:Name="txtFlag" FontSize="18"/><TextBlock x:Name="txtGlobe" Text="🌐" FontSize="18"/><TextBlock x:Name="txtLabel" FontSize="14" FontWeight="SemiBold"/></StackPanel>
+            <TextBlock x:Name="txtIp" Cursor="Hand" FontSize="16"/>
+            <StackPanel Orientation="Horizontal" Spacing="12"><TextBlock x:Name="txtDownload"/><TextBlock x:Name="txtUpload"/><TextBlock x:Name="txtTraffic" Opacity=".75"/></StackPanel>
+            <Canvas x:Name="wave" Height="42" Margin="0,4,0,0"/>
+          </StackPanel>
+          <Button x:Name="btnPower" Grid.Column="1" Width="60" Height="60" Margin="12,0,0,0" VerticalAlignment="Center" Background="#C43838" CornerRadius="14"><TextBlock FontSize="26" Foreground="White" Text="⏻"/></Button>
+        </Grid>
+        <Grid x:Name="speedSlide" IsVisible="False" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="6"><TextBlock Text="Speed Test" FontSize="15" FontWeight="SemiBold"/><TextBlock x:Name="speedValue" Text="— Mbps" FontSize="26" Foreground="#FF434B"/><TextBlock x:Name="speedResult" Text="Test through the active proxy" TextWrapping="Wrap" FontSize="12"/></StackPanel>
+          <Button x:Name="testButton" Grid.Column="1" Click="Test_Click" Content="Run test" VerticalAlignment="Center"/>
+        </Grid>
+        <Grid x:Name="monitorSlide" IsVisible="False" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="6"><TextBlock Text="Connection Monitor" FontSize="15" FontWeight="SemiBold"/><TextBlock x:Name="monitorResult" Text="Check proxy latency and stability" TextWrapping="Wrap" FontSize="12"/><StackPanel x:Name="monitorBars" Orientation="Horizontal" Height="30" Spacing="4"/></StackPanel>
+          <Button x:Name="monitorButton" Grid.Column="1" Click="Monitor_Click" Content="Check" VerticalAlignment="Center"/>
+        </Grid>
+        <Grid x:Name="trafficSlide" IsVisible="False" RowDefinitions="Auto,*">
+          <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4"><Button x:Name="period0" Tag="0" Click="Period_Click" Content="Today" FontSize="11" Padding="8,3"/><Button x:Name="period1" Tag="1" Click="Period_Click" Content="Week" FontSize="11" Padding="8,3"/><Button x:Name="period2" Tag="2" Click="Period_Click" Content="Month" FontSize="11" Padding="8,3"/></StackPanel><TextBlock Text="Traffic Analytics" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+          <Grid Grid.Row="1" ColumnDefinitions="80,*" Margin="0,6,0,0"><Grid Width="76" Height="76" VerticalAlignment="Center"><Ellipse Stroke="{DynamicResource BaraniBorder}" StrokeThickness="7" Margin="4"/><Path x:Name="trafficArc" Stroke="#FF434B" StrokeThickness="7"/><TextBlock Text="↕" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FF434B"/></Grid><StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="10,0,0,0"><TextBlock x:Name="trafficTotal" FontSize="22" Foreground="#FF434B"/><TextBlock x:Name="trafficBreakdown" FontSize="12"/><StackPanel x:Name="trafficBars" Height="24" Orientation="Horizontal" Spacing="2"/></StackPanel></Grid>
+        </Grid>
+      </Grid>
+    </DockPanel>
+  </Border>
+</UserControl>
