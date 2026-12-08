@@ -1,154 +1,57 @@
-name: Build Barani Core Linux 7.25.17 Preview
-
+name: Publish approved Linux stable 7.25.17
 on:
   push:
     branches: [linux-7.25.17]
   workflow_dispatch:
-
 permissions:
   contents: write
-
-concurrency:
-  group: linux-7.25.17-preview
-  cancel-in-progress: false
-
+  actions: read
 jobs:
-  build:
-    runs-on: ubuntu-24.04
+  publish:
+    runs-on: ubuntu-latest
     env:
-      RELEASE_TAG: 7.25.17-linux-alpha.1
-      SOURCE_SHA: 685f1238834aee1e580a01b79605f6e7b58ab175
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: Checkout Linux packaging and overlay
-        uses: actions/checkout@v4
-
-      - name: Checkout Windows stable source
-        uses: actions/checkout@v4
+      - name: Verify tested source and download approved assets
+        run: |
+          set -euo pipefail
+          gh api repos/$GH_REPO/actions/runs/48120139292 | jq -e '.conclusion == "success" and .head_sha == "5b280473574607e044c251bef0f3fda0c17856c6"'
+          gh api repos/$GH_REPO/releases/474103117 | jq -e '.prerelease == true and .tag_name == "7.25.17-linux-alpha.1" and .target_commitish == "5b280473574607e044c251bef0f3fda0c17856c6"'
+          mkdir dist
+          gh release download 7.25.17-linux-alpha.1 --dir dist
+          cd dist
+          echo '9da5f557792f5ee18343774d66f4d5c202e03819eecc9fd636a77027d3d9c325  barani-core-linux-x64.tar.gz' | sha256sum -c -
+          echo '85ba08adaba6d67f9f71b981b32143abd57a7cdfb23643bdc34ad5c80713a05c  barani-core_7.25.17_amd64.deb' | sha256sum -c -
+          echo '9b6eb6cf818a7f91a99f170de1843ae226b645098ce197fd153132381e2a17cc  PKGBUILD' | sha256sum -c -
+          echo '7167a1b775205b4d8d36b1dd643c25c5927ccaa79e033466283d420a942d0cd1  SHA256SUMS.txt' | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+          grep -F '/download/7.25.17-linux-alpha.1/' PKGBUILD
+          sed -i 's@/download/7.25.17-linux-alpha.1/@/download/7.25.17/@g' PKGBUILD
+          grep -F '/download/7.25.17/' PKGBUILD
+          grep -F "9da5f557792f5ee18343774d66f4d5c202e03819eecc9fd636a77027d3d9c325" PKGBUILD
+          test "$(dpkg-deb -f barani-core_7.25.17_amd64.deb Version)" = 7.25.17
+          tar -tzf barani-core-linux-x64.tar.gz > /dev/null
+          sha256sum barani-core-linux-x64.tar.gz barani-core_7.25.17_amd64.deb PKGBUILD > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Publish stable release
+        uses: softprops/action-gh-release@v2
         with:
-          repository: sepahna/v2rayn-MB
-          ref: 7.25.17
-          submodules: recursive
-          path: source
-
-      - name: Verify source revision
-        shell: bash
+          tag_name: 7.25.17
+          target_commitish: ${{ github.sha }}
+          name: Barani Core Linux 7.25.17 Stable
+          prerelease: false
+          draft: false
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: dist/*
+          body: |
+            Official Linux x86_64 release based on the approved 7.25.17 Alpha 1.
+            Built from Barani Windows stable source 7.25.17 with the Linux Avalonia overlay.
+            Fixes free-subscription duplicate profiles, improves collapsible sidebar and update notice.
+            The tested DEB and portable binaries are unchanged. PKGBUILD references the stable archive.
+            Shared service, free refresh, traffic statistics and headless startup checks passed.
+            Real desktop, VPN/TUN and distribution-specific behavior can vary.
+      - name: Verify published stable release and binary digests
         run: |
-          set -euo pipefail
-          actual="$(git -C source rev-parse HEAD)"
-          echo "Windows source: $actual"
-          test "$actual" = "$SOURCE_SHA"
-
-      - name: Install Linux build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            xvfb curl unzip zip tar gzip jq file \
-            libgtk-3-0 libfontconfig1 libfreetype6 \
-            libx11-6 libxrandr2 libxi6 libxcursor1 libxext6 \
-            libice6 libsm6 libgl1 libdbus-1-3 zlib1g
-
-      - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 10.0.x
-
-      - name: Apply Barani Linux overlay
-        shell: bash
-        run: |
-          set -euo pipefail
-          cp -a linux-overlay/v2rayN/. source/v2rayN/
-          test -f source/v2rayN/v2rayN.Desktop/Views/MainWindow.axaml
-          test -f source/v2rayN/ServiceLib/Handler/FreeSubscription.cs
-
-      - name: Run shared service tests
-        working-directory: source
-        run: dotnet test v2rayN/ServiceLib.Tests/ServiceLib.Tests.csproj -c Release
-
-      - name: Verify free-subscription refresh regression
-        working-directory: source
-        run: dotnet run --project qa/FreeRefreshChecks/FreeRefreshChecks.csproj -c Release
-
-      - name: Verify daily, weekly and monthly traffic statistics
-        working-directory: source
-        run: dotnet run --project qa/TrafficChecks/TrafficChecks.csproj -c Release
-
-      - name: Publish Avalonia Linux x64
-        working-directory: source
-        run: |
-          dotnet publish v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj \
-            -c Release -r linux-x64 -p:SelfContained=true \
-            -p:PublishSingleFile=false -o "$GITHUB_WORKSPACE/publish"
-
-      - name: Smoke-test graphical startup
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -x "$GITHUB_WORKSPACE/publish/v2rayN"
-          log="$RUNNER_TEMP/barani-linux-smoke.log"
-          xvfb-run -a bash -c '
-            "$1" >"$2" 2>&1 &
-            pid=$!
-            sleep 8
-            if kill -0 "$pid" 2>/dev/null; then
-              kill "$pid" 2>/dev/null || true
-              wait "$pid" 2>/dev/null || true
-              exit 0
-            fi
-            wait "$pid"
-          ' _ "$GITHUB_WORKSPACE/publish/v2rayN" "$log" || {
-            cat "$log"
-            exit 1
-          }
-
-      - name: Package portable and Debian builds
-        run: |
-          set -euo pipefail
-          mkdir -p dist
-          ./packaging/build-release.sh "$GITHUB_WORKSPACE/publish" "7.25.17" "$GITHUB_WORKSPACE/dist"
-
-      - name: Prepare Arch PKGBUILD and checksums
-        shell: bash
-        run: |
-          set -euo pipefail
-          sed \
-            -e 's/^pkgver=.*/pkgver=7.25.17/' \
-            -e "s|^source=.*|source=(\"https://github.com/sepahna/v2rayn-MB-Linux/releases/download/$RELEASE_TAG/barani-core-linux-x64.tar.gz\")|" \
-            packaging/PKGBUILD > dist/PKGBUILD
-          archive_hash="$(sha256sum dist/barani-core-linux-x64.tar.gz | awk '{print $1}')"
-          sed -i "s/^sha256sums=.*/sha256sums=('${archive_hash}')/" dist/PKGBUILD
-          (cd dist && sha256sum barani-core-linux-x64.tar.gz barani-core_7.25.17_amd64.deb PKGBUILD > SHA256SUMS.txt)
-          (cd dist && sha256sum -c SHA256SUMS.txt)
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: barani-core-linux-7.25.17-alpha1
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish or refresh preview release
-        shell: bash
-        run: |
-          set -euo pipefail
-          title="Barani Core Linux 7.25.17 Alpha 1"
-          notes="$(cat <<'EOF'
-          Linux preview built from Windows stable source 7.25.17 with the Barani Avalonia overlay.
-
-          Automated checks:
-          - ServiceLib unit tests
-          - Free-subscription refresh regression (repeated updates must not duplicate profiles)
-          - Daily / weekly / monthly traffic-statistics checks
-          - Headless graphical startup smoke test
-
-          Please test on a real Linux desktop before production use. VPN/TUN permissions and behavior still require validation on the target distribution. This is a preview, not the stable release.
-          EOF
-          )"
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" dist/* --clobber
-            gh release edit "$RELEASE_TAG" --title "$title" --notes "$notes"
-          else
-            gh release create "$RELEASE_TAG" dist/* --target "$GITHUB_SHA" \
-              --title "$title" --notes "$notes" --prerelease
-          fi
+          gh api repos/$GH_REPO/releases/latest | jq -e '.tag_name == "7.25.17" and .prerelease == false and .draft == false and any(.assets[]; .name == "barani-core_7.25.17_amd64.deb" and .digest == "sha256:85ba08adaba6d67f9f71b981b32143abd57a7cdfb23643bdc34ad5c80713a05c") and any(.assets[]; .name == "barani-core-linux-x64.tar.gz" and .digest == "sha256:9da5f557792f5ee18343774d66f4d5c202e03819eecc9fd636a77027d3d9c325")'
