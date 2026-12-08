@@ -4,6 +4,12 @@
 
 Self-contained x86_64 desktop client. No separate .NET runtime installation is needed.
 
+## Stable 7.25.17
+
+Based on the Windows 7.25.17 source with the Linux Avalonia overlay. Fixes duplicate free profiles, improves the collapsible sidebar and update notice, and retains the four dashboard slides and traffic statistics. Shared service, free subscription, traffic and headless startup checks passed. The approved preview DEB and portable binaries are unchanged. VPN/TUN and desktop-specific behavior still vary by system.
+
+[Official 7.25.17 release](https://github.com/sepahna/v2rayn-MB-Linux/releases/tag/7.25.17)
+
 ## One-command smart install / update
 
 Run as a regular user on supported x86_64 Linux distributions:
@@ -37,17 +43,17 @@ Change into the printed directory:
 | Arch/CachyOS | Review PKGBUILD, then `makepkg -si` as a regular user |
 | Portable | `tar -xzf barani-core-linux-x64.tar.gz`, then `cd barani-core && ./barani-core` |
 
-Arch requires base-devel. Older PKGBUILD files may skip the source checksum; inspect the file and independently verify the matching portable archive. New preview packages include a source checksum.
+Arch requires base-devel. Older PKGBUILD files may skip the source checksum; inspect the file and independently verify the matching portable archive. The stable 7.25.17 PKGBUILD includes a source checksum.
 
 ## Update safely
 
 Disconnect VPN and completely exit Barani Core. Back up your configurations before updating, using the application's Backup & Restore feature and/or copying the following directories if they exist: `/opt/barani-core/guiConfigs`, `~/.local/share/barani-core/guiConfigs`, `~/.local/share/v2rayN/guiConfigs`, and the old portable installation's guiConfigs. Respect custom BARANI_DATA_DIR or XDG_DATA_HOME settings. Store backups privately.
 
-Repeat the download and installation steps using the same packaging method. Extract portable updates into a new directory. Version 7.25.16 preview supports user-local data storage and copies readable old settings on first launch without deleting the original; migration still needs real-system validation. Verify profiles and connectivity before deleting backups. Avoid downgrading preview data into an older stable release.
+Repeat the download and installation steps using the same packaging method. Extract portable updates into a new directory. Versions 7.25.16 and 7.25.17 support user-local data storage and copies readable old settings on first launch without deleting the original; migration still needs real-system validation. Verify profiles and connectivity before deleting backups. Avoid downgrading preview data into an older stable release.
 
-For isolated testing of the 7.25.16 portable preview: `BARANI_DATA_DIR="$HOME/.local/share/barani-preview" ./barani-core`.
+For isolated testing of the portable preview: `BARANI_DATA_DIR="$HOME/.local/share/barani-preview" ./barani-core`.
 
-Use Help / Check Update for core and Geo database updates in 7.25.16. Use the Linux release packages for complete application updates.
+Use Help / Check Update for core and Geo database updates in 7.25.17. Use the Linux release packages for complete application updates.
 
 ## Uninstall / troubleshooting
 
