@@ -28,6 +28,7 @@ jobs:
         with:
           repository: sepahna/v2rayn-MB
           ref: 7.25.17
+          submodules: recursive
           path: source
 
       - name: Verify source revision
