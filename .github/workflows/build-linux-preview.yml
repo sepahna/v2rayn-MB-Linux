@@ -115,7 +115,7 @@ jobs:
             -e "s|^source=.*|source=(\"https://github.com/sepahna/v2rayn-MB-Linux/releases/download/$RELEASE_TAG/barani-core-linux-x64.tar.gz\")|" \
             packaging/PKGBUILD > dist/PKGBUILD
           archive_hash="$(sha256sum dist/barani-core-linux-x64.tar.gz | awk '{print $1}')"
-          sed -i "s/^sha256sums=.*/sha256sums=('\${archive_hash}')/" dist/PKGBUILD
+          sed -i "s/^sha256sums=.*/sha256sums=('${archive_hash}')/" dist/PKGBUILD
           (cd dist && sha256sum barani-core-linux-x64.tar.gz barani-core_7.25.17_amd64.deb PKGBUILD > SHA256SUMS.txt)
           (cd dist && sha256sum -c SHA256SUMS.txt)
 
