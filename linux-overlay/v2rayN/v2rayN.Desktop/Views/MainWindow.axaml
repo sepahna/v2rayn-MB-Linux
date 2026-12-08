@@ -22,7 +22,8 @@
         <DockPanel>
             <Border DockPanel.Dock="Left" Background="{DynamicResource BaraniSidebar}" BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="0,0,1,0" Padding="6">
             <DockPanel x:Name="baraniSidebar" Width="196">
-                <Button DockPanel.Dock="Top" x:Name="sidebarToggle" Content="☰" Click="SidebarToggle_Click" HorizontalAlignment="Left" Margin="2,2,2,8"/>
+                <Button DockPanel.Dock="Top" x:Name="sidebarToggle" Content="☰" Click="SidebarToggle_Click" Width="36" Height="34" HorizontalAlignment="Left" Margin="2,2,2,8" ToolTip.Tip="Collapse sidebar"/>
+                <Grid>
                 <StackPanel x:Name="sidebarBody" Spacing="6">
                 <TextBlock Text="BARANI CORE" FontWeight="SemiBold" Margin="6,2" Foreground="#FF434B"/>
                 <Menu Margin="{StaticResource Margin4}"><Menu.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Vertical"/></ItemsPanelTemplate></Menu.ItemsPanel>
@@ -146,14 +147,28 @@
                 </Menu>
                 <UniformGrid Columns="3" Rows="2" Margin="4" ><Button Tag="0" Click="QuickSite_Click" Content="⌂" ToolTip.Tip="Home" HorizontalAlignment="Stretch" Margin="2"/><Button Tag="1" Click="QuickSite_Click" Content="↗" ToolTip.Tip="Channel" HorizontalAlignment="Stretch" Margin="2"/><Button Tag="2" Click="QuickSite_Click" Content="?" ToolTip.Tip="Support" HorizontalAlignment="Stretch" Margin="2"/><Button Tag="3" Click="QuickSite_Click" Content="▶" ToolTip.Tip="Video" HorizontalAlignment="Stretch" Margin="2"/><Button Tag="4" Click="QuickSite_Click" Content="＋" ToolTip.Tip="Buy" HorizontalAlignment="Stretch" Margin="2"/><Button Tag="5" Click="QuickSite_Click" Content="◎" ToolTip.Tip="Account" HorizontalAlignment="Stretch" Margin="2"/></UniformGrid>
                 <ContentControl x:Name="conTheme" HorizontalAlignment="Left"/>
-                <Button
+                </StackPanel>
+                <UniformGrid x:Name="sidebarCompact" Columns="1" Rows="6" IsVisible="False" Margin="0,4,0,0">
+                    <Button Tag="0" Click="QuickSite_Click" Content="⌂" ToolTip.Tip="Home" Width="36" Height="36" Margin="2"/>
+                    <Button Tag="1" Click="QuickSite_Click" Content="↗" ToolTip.Tip="Channel" Width="36" Height="36" Margin="2"/>
+                    <Button Tag="2" Click="QuickSite_Click" Content="?" ToolTip.Tip="Support" Width="36" Height="36" Margin="2"/>
+                    <Button Tag="3" Click="QuickSite_Click" Content="▶" ToolTip.Tip="Video" Width="36" Height="36" Margin="2"/>
+                    <Button Tag="4" Click="QuickSite_Click" Content="＋" ToolTip.Tip="Buy" Width="36" Height="36" Margin="2"/>
+                    <Button Tag="5" Click="QuickSite_Click" Content="◎" ToolTip.Tip="Account" Width="36" Height="36" Margin="2"/>
+                </UniformGrid>
+            </Grid>
+            </DockPanel></Border>
+
+            <Button DockPanel.Dock="Top"
                     x:Name="btnNewUpdate"
-                    Margin="{StaticResource MarginLr8}"
-                    HorizontalAlignment="Left"
+                    Margin="8,6"
+                    Padding="12,6"
+                    HorizontalAlignment="Right"
+                    Background="#FF434B"
+                    Foreground="White"
+                    FontWeight="SemiBold"
                     Content="{x:Static resx:ResUI.menuNewUpdate}"
                     IsVisible="False" />
-                </StackPanel>
-            </DockPanel></Border>
 
             <ContentControl x:Name="contentHomeLine" DockPanel.Dock="Top" />
 
