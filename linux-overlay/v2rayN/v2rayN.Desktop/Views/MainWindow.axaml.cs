@@ -264,10 +264,13 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
         }
     }
 
-    private void SidebarToggle_Click(object? sender,RoutedEventArgs e)
+    private void SidebarToggle_Click(object? sender, RoutedEventArgs e)
     {
-        sidebarBody.IsVisible=!sidebarBody.IsVisible;
-        baraniSidebar.Width=sidebarBody.IsVisible?196:44;
+        var expanded = sidebarBody.IsVisible;
+        sidebarBody.IsVisible = !expanded;
+        sidebarCompact.IsVisible = expanded;
+        baraniSidebar.Width = expanded ? 56 : 196;
+        sidebarToggle.HorizontalAlignment = expanded ? HorizontalAlignment.Center : HorizontalAlignment.Left;
     }
     private void QuickSite_Click(object? sender,RoutedEventArgs e)
     {
